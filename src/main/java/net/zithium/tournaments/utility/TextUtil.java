@@ -117,4 +117,34 @@ public class TextUtil {
 
         return text;
     }
+
+    public static List<String> setLeaderboardPlaceholders(List<String> text, UUID viewerUuid, Tournament tournament,
+                                                          int position, OfflinePlayer entry, int score) {
+        List<String> list = new ArrayList<>();
+        for (String line : text) {
+            list.add(setLeaderboardPlaceholders(line, viewerUuid, tournament, position, entry, score));
+        }
+        return list;
+    }
+
+    public static String setLeaderboardPlaceholders(String text, UUID viewerUuid, Tournament tournament,
+                                                    int position, OfflinePlayer entry, int score) {
+        FileConfiguration config = XLTournamentsPlugin.getPlugin(XLTournamentsPlugin.class).getMessagesFile().getConfig();
+        String playerName = entry != null && entry.getName() != null
+                ? entry.getName()
+                : config.getString("placeholders.no_player", "N/A");
+
+        return text.replace("{TOURNAMENT}", tournament.getIdentifier())
+                .replace("{POSITION}", String.valueOf(position))
+                .replace("{POSITION_FORMATTED}", getNumberFormatted(position))
+                .replace("{PLAYER_NAME}", playerName)
+                .replace("{PLAYER_SCORE}", String.valueOf(score))
+                .replace("{PLAYER_SCORE_FORMATTED}", getNumberFormatted(score))
+                .replace("{PLAYER_SCORE_TIME_FORMATTED}", TimeUtil.formatTime(score))
+                .replace("{VIEWER_POSITION}", String.valueOf(tournament.getPosition(viewerUuid)))
+                .replace("{VIEWER_POSITION_FORMATTED}", getNumberFormatted(tournament.getPosition(viewerUuid)))
+                .replace("{VIEWER_SCORE}", String.valueOf(tournament.getScore(viewerUuid)))
+                .replace("{VIEWER_SCORE_FORMATTED}", getNumberFormatted(tournament.getScore(viewerUuid)))
+                .replace("{TIME_REMAINING}", tournament.getTimeRemaining());
+    }
 }

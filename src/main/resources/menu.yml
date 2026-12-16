@@ -222,3 +222,49 @@ tournament_items:
         - "&7&l#5: &f{LEADER_NAME_5} &7({LEADER_SCORE_FORMATTED_5})"
         - ""
         - "&cThis tournament has ended!"
+
+# Leaderboard menu opened when clicking a tournament item
+# Placeholders:
+#   {TOURNAMENT} - Tournament identifier
+#   {POSITION} - Entry position in the leaderboard
+#   {POSITION_FORMATTED} - Entry position with comma separation
+#   {PLAYER_NAME} - Player name for the entry
+#   {PLAYER_SCORE} - Raw score for the entry
+#   {PLAYER_SCORE_FORMATTED} - Entry score with comma separation
+#   {PLAYER_SCORE_TIME_FORMATTED} - Entry score formatted as time
+#   {VIEWER_POSITION} - Viewing player's position
+#   {VIEWER_POSITION_FORMATTED} - Viewing player's position with comma separation
+#   {VIEWER_SCORE} - Viewing player's score
+#   {VIEWER_SCORE_FORMATTED} - Viewing player's score with comma separation
+#   {TIME_REMAINING} - Tournament time remaining
+leaderboard_menu:
+  title: "&l{TOURNAMENT} &7- Leaderboard"
+  rows: 6
+  filler_items:
+    glass:
+      material: GRAY_STAINED_GLASS_PANE
+      display_name: "&r"
+      slots: [ "0-8", "45-53" ]
+  page_items:
+    enabled: true
+    next_page:
+      material: ARROW
+      display_name: "&aNEXT PAGE ->"
+      slot: 53
+    previous_page:
+      material: ARROW
+      display_name: "&c<- PREVIOUS PAGE"
+      slot: 45
+  back_button:
+    material: BARRIER
+    display_name: "&cBack to Tournaments"
+    slot: 49
+  empty_item:
+    material: BARRIER
+    display_name: "&cNo participants yet"
+    slot: 22
+  entry_item:
+    material: PLAYER_HEAD
+    display_name: "&e#{POSITION} &f{PLAYER_NAME}"
+    lore:
+      - "&7Score: &f{PLAYER_SCORE_FORMATTED}"

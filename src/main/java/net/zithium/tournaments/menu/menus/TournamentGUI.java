@@ -12,18 +12,14 @@ import net.kyori.adventure.text.Component;
 import net.zithium.library.items.ItemStackBuilder;
 import net.zithium.tournaments.utility.ColorUtil;
 import net.zithium.tournaments.XLTournamentsPlugin;
-import net.zithium.tournaments.hook.HookManager;
-import net.zithium.tournaments.hook.hooks.VaultHook;
 import net.zithium.tournaments.tournament.Tournament;
 import net.zithium.tournaments.tournament.TournamentManager;
 import net.zithium.tournaments.tournament.TournamentStatus;
 import net.zithium.tournaments.utility.GuiUtils;
-import net.zithium.tournaments.config.Messages;
 import net.zithium.tournaments.utility.TextUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.permissions.Permission;
 
 import java.util.Optional;
 
@@ -97,53 +93,9 @@ public class TournamentGUI {
                     }
 
                     GuiItem guiItem = new GuiItem(builder.build());
-                    guiItem.setAction(event -> {
-
-                        switch (status) {
-                            case ACTIVE:
-                                if (tournament.isParticipant(player.getUniqueId())) {
-                                    Messages.ALREADY_PARTICIPATING.send(player);
-                                    gui.close(player);
-                                    return;
-                                }
-
-                                Permission permission = tournament.getParticipationPermission();
-                                if (permission != null && !player.hasPermission(permission)) {
-                                    Messages.TOURNAMENT_NO_PERMISSION.send(player);
-                                    gui.close(player);
-                                    return;
-                                }
-
-                                HookManager hookManager = plugin.getHookManager();
-                                double cost = tournament.getParticipationCost();
-                                if (hookManager.isHookEnabled("Vault") && cost > 0) {
-                                    VaultHook vaultHook = (VaultHook) hookManager.getPluginHook("Vault");
-                                    if (vaultHook.getBalance(player) >= cost) {
-                                        vaultHook.withdraw(player, cost);
-                                        tournament.addParticipant(player.getUniqueId(), 0, true);
-                                        plugin.getActionManager().executeActions(player, tournament.getParticipationActions());
-                                        gui.close(player);
-                                    } else {
-                                        Messages.NOT_ENOUGH_FUNDS.send(player, "{AMOUNT}", String.valueOf(cost));
-                                        gui.close(player);
-                                    }
-                                } else {
-                                    tournament.addParticipant(player.getUniqueId(), 0, true);
-                                    plugin.getActionManager().executeActions(player, tournament.getParticipationActions());
-                                    gui.close(player);
-                                }
-                                break;
-                            case WAITING:
-                                Messages.TOURNAMENT_WAITING.send(player);
-                                gui.close(player);
-                                break;
-                            case ENDED:
-                                Messages.TOURNAMENT_ENDED.send(player);
-                                gui.close(player);
-                                break;
-                        }
-
-                    });
+                    guiItem.setAction(event ->
+                            plugin.getMenuManager().getLeaderboardGui().openInventory(player, tournament)
+                    );
 
                     gui.addItem(guiItem);
 
